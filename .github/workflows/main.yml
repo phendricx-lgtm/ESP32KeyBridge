@@ -1,0 +1,26 @@
+name: Build ESP32-S3 Bin
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+      - name: Compile to BIN
+        run: |
+          URL="https://github.io"
+          GH="https://github.com"
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32 --additional-urls $URL
+          arduino-cli lib install "NimBLE-Arduino"
+          git clone "$GH/EspBle.git" ~/Arduino/libraries/EspBle
+          git clone "$GH/EspUsbDevice.git" ~/Arduino/libraries/EspUsbDevice
+          mkdir -p ~/Arduino/libraries/ESP32KeyBridge && cp -r * ~/Arduino/libraries/ESP32KeyBridge/
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,Bluetooth=nimble --output-dir ./build examples/BleKeyboardToUsb/BleKeyboardToUsb.ino
+      - name: Upload BIN artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32s3-keyboard-bridge
+          path: ./build/*.bin
