@@ -18,7 +18,7 @@ jobs:
           git clone "$GH/EspBle.git" ~/Arduino/libraries/EspBle
           git clone "$GH/EspUsbDevice.git" ~/Arduino/libraries/EspUsbDevice
           mkdir -p ~/Arduino/libraries/ESP32KeyBridge && cp -r * ~/Arduino/libraries/ESP32KeyBridge/
-              arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc --output-dir ./build examples/practical/BleKeyboardToUsb/BleKeyboardToUsb.ino
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=default --output-dir ./build examples/practical/BleKeyboardToUsb/BleKeyboardToUsb.ino
 
       - name: Upload BIN artifact
         uses: actions/upload-artifact@v4
